@@ -877,3 +877,48 @@ button:disabled {
 .work .report .line p {
   margin-top: 8px;
 }
+.excerpt {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 26px;
+  border-left: 4px solid var(--green);
+}
+.excerpt p {
+  margin: 7px 0 0;
+  white-space: pre-wrap;
+}
+.excerpt > div + div {
+  padding-left: 20px;
+  border-left: 1px solid var(--line);
+}
+.excerpt > div:first-child p {
+  font: normal 21px/1.4 var(--serif);
+  color: var(--ink);
+}
+.excerpt .link {
+  min-height: 44px;
+}
+.work h3 {
+  letter-spacing: -0.3px;
+}
+.work .notice.danger .link {
+  margin-left: 6px;
+}
+.tag {
+  white-space: nowrap;
+}
+@media (max-width: 650px) {
+  .excerpt {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .excerpt > div + div {
+    border: none;
+    padding: 0;
+    border-top: 1px solid var(--line);
+    padding-top: 10px;
+  }
+  .excerpt > div:first-child p {
+    font-size: 18px;
+  }
+}

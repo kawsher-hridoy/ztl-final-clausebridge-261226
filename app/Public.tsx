@@ -230,7 +230,8 @@ export function Docs({ page }: { page: string }) {
               <a href={repo}>Public GitHub repository ↗</a> ·{" "}
               <a href={live}>Production deployment ↗</a> ·{" "}
               <a href="/architecture">Architecture</a> ·{" "}
-              <a href="/audit">Verification</a>
+              <a href="/audit">Verification</a> ·{" "}
+              <a href={repo + "/commit/ba18e8b"}>Tested commit ba18e8b</a>
             </p>
             <p>
               Next.js 16, TypeScript and React 19. Synthetic one-tab sandbox,

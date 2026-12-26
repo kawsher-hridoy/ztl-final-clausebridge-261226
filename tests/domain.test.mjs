@@ -275,3 +275,24 @@ test("impossible calendar date cannot lead to a receipt", () => {
   b.deadlineUtc = "2027-02-30T10:00Z";
   assert.throws(() => transition(b, "receipt", "proposer", 1));
 });
+test("known checklist omissions block even fully evidenced samples", () => {
+  const b = sample(0, "f7");
+  b.missed = "1";
+  assert.throws(() => transition(b, "receipt", "proposer", 1));
+  b.approval = 0;
+  assert.throws(() => transition(b, "approve", "reviewer", 1));
+});
+test("first review measures incomplete count once", () => {
+  const b = sample();
+  generate(b);
+  b.reviewed = true;
+  transition(b, "request", "proposer", 1);
+  assert.equal(b.firstIncomplete, 3);
+  const t = b.firstReview;
+  edit(b);
+  correct(b.rows[4], 4);
+  b.reviewed = true;
+  transition(b, "request", "proposer", 2);
+  assert.equal(b.firstReview, t);
+  assert.equal(b.firstIncomplete, 3);
+});

@@ -55,6 +55,7 @@ export default function View({ page }: { page: string }) {
   const [s, set] = useState<Store | null>(null),
     [c, caseId] = useState(""),
     [msg, say] = useState(""),
+    [working, writeSection] = useState<Record<string, string>>({}),
     [busy, wait] = useState(false),
     [bad, deny] = useState(false),
     [why, explain] = useState(false),
@@ -73,7 +74,20 @@ export default function View({ page }: { page: string }) {
   const error = (t: string) => {
     say(t);
     deny(true);
+    requestAnimationFrame(() =>
+      root.current?.scrollIntoView({ block: "center" }),
+    );
   };
+  const unsaved = Object.keys(working);
+  useEffect(() => {
+    if (!unsaved.length) return;
+    const warn = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = true;
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [unsaved.length]);
   useEffect(() => {
     if (!interactive) return;
     const q = new URLSearchParams(location.search);
@@ -139,10 +153,14 @@ export default function View({ page }: { page: string }) {
     mode = "Rules",
   ) {
     if (!s || lock.current) return;
+    const saving = label.match(/^(R\d+) draft saved$/)?.[1];
+    if (!saving && unsaved.length) {
+      error("Save or discard unsaved sections first: " + unsaved.join(", "));
+      return;
+    }
     const st = structuredClone(s),
       t = Date.now(),
-      before = stage(st.b),
-      rev = st.b.revision;
+      before = stage(st.b);
     lock.current = true;
     wait(true);
     try {
@@ -173,6 +191,12 @@ export default function View({ page }: { page: string }) {
         mode.startsWith("AI") ? model : "",
       );
       save(st, text);
+      if (saving)
+        writeSection((prev) => {
+          const next = { ...prev };
+          delete next[saving];
+          return next;
+        });
     } catch (e) {
       const copy = structuredClone(s);
       event(copy, label, err(e), before, before, "Denied", Date.now() - t);
@@ -220,6 +244,9 @@ export default function View({ page }: { page: string }) {
     st.stamp = s.stamp;
     try {
       save(st, "Example reset.");
+      writeSection({});
+      write("");
+      assign("R05");
       explain(false);
       select("");
       daysTo("3");
@@ -235,7 +262,8 @@ export default function View({ page }: { page: string }) {
   function clear() {
     for (const k of Object.keys(sessionStorage))
       if (k.startsWith("cb:")) sessionStorage.removeItem(k);
-    location.replace("/");
+    writeSection({});
+    setTimeout(() => location.replace("/"), 100);
   }
   const header = (
     <header>
@@ -490,11 +518,14 @@ export default function View({ page }: { page: string }) {
       className={busy || msg ? "notice " + (bad ? "danger" : "") : ""}
     >
       {busy ? "Checking action…" : msg}
-      {bad && !busy && (
-        <button className="link" onClick={() => role(s.role)}>
-          Retry role
-        </button>
-      )}
+      {bad &&
+        !busy &&
+        !unsaved.length &&
+        /role|Permission|fetch|network/i.test(msg) && (
+          <button className="link" onClick={() => role(s.role)}>
+            Retry role
+          </button>
+        )}
     </div>
   );
   return (
@@ -658,7 +689,7 @@ export default function View({ page }: { page: string }) {
                       <small>Evidence coverage</small>
                       <div className="num">{sc.pct}</div>
                       <b>
-                        {sc.points}/{sc.n} ·{" "}
+                        {sc.n ? `${sc.points}/${sc.n}` : "No mandatory rows"} ·{" "}
                         {b.approval ? "Approved" : "Review required"}
                       </b>
                       <div className="bar">
@@ -670,6 +701,38 @@ export default function View({ page }: { page: string }) {
               )}
               {quick}
               {notice}
+              {unsaved.length > 0 && (
+                <div className="notice danger">
+                  Unsaved changes · Save or discard before continuing.{" "}
+                  {unsaved.map((id) => (
+                    <button className="link" key={id} onClick={() => go(id)}>
+                      {id} ↓
+                    </button>
+                  ))}
+                </div>
+              )}
+              {rfp && b.drafted && !b.receipt && (
+                <article className="excerpt">
+                  <div>
+                    <small>Draft excerpt · {b.rows[3].mode}</small>
+                    <p>{b.rows[3].section}</p>
+                    <button className="link" onClick={() => go("R04")}>
+                      R04/C04/E04 · {pro ? "Edit" : "View"} section ↓
+                    </button>
+                  </div>
+                  <div>
+                    <small>Partner letter · R07</small>
+                    <p className={tone(b.rows[6])}>
+                      {b.rows[6].status === "Met"
+                        ? b.rows[6].evidence.fact
+                        : "Evidence gap · " + b.rows[6].reason}
+                    </p>
+                    <button className="link" onClick={() => go("R07")}>
+                      Check evidence ↓
+                    </button>
+                  </div>
+                </article>
+              )}
               {why && rfp && (
                 <article className="explain">
                   <h3>
@@ -1003,8 +1066,28 @@ export default function View({ page }: { page: string }) {
                                       rows={4}
                                       required
                                       maxLength={1200}
-                                      defaultValue={r.section}
+                                      value={working[r.id] ?? r.section}
+                                      onChange={(e) => {
+                                        const next = { ...working };
+                                        if (e.target.value === r.section)
+                                          delete next[r.id];
+                                        else next[r.id] = e.target.value;
+                                        writeSection(next);
+                                      }}
                                     />
+                                    {working[r.id] !== undefined && (
+                                      <button
+                                        className="link"
+                                        type="button"
+                                        onClick={() => {
+                                          const next = { ...working };
+                                          delete next[r.id];
+                                          writeSection(next);
+                                        }}
+                                      >
+                                        Discard unsaved edit
+                                      </button>
+                                    )}
                                     {pro && (
                                       <button className="light">
                                         Save section
@@ -1265,6 +1348,7 @@ export default function View({ page }: { page: string }) {
                                 new FormData(e.currentTarget).get("missed"),
                               );
                               run("edit", "Checklist comparison", (st) => {
+                                edit(st.b);
                                 st.b.missed = count;
                                 return "Recorded human comparison.";
                               });
@@ -1286,7 +1370,21 @@ export default function View({ page }: { page: string }) {
                         <p className="tiny">
                           Missed vs checklist: {b.missed || "Not assessed"} ·
                           Intake {b.start} · First review request{" "}
-                          {b.firstReview || "Pending"} · Incomplete {sc.missing}{" "}
+                          {b.firstReview || "Pending"} · Incomplete now:{" "}
+                          {sc.missing}{" "}
+                          {b.firstReview && (
+                            <>
+                              {" "}
+                              · At request:{" "}
+                              {b.firstIncomplete ?? "not measured"} · Elapsed{" "}
+                              {(
+                                (Date.parse(b.firstReview) -
+                                  Date.parse(b.start)) /
+                                60000
+                              ).toFixed(1)}{" "}
+                              min (demo, not pilot evidence)
+                            </>
+                          )}
                           · Demo clock 1 Feb 2027 12:00 UTC
                         </p>
                         <a href={auditLink}>

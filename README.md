@@ -15,3 +15,16 @@ Use synthetic text only. No accounts, authenticated collaboration, payments, ext
 ## Optional inference
 
 `TOKENHARBOR_API_KEY` is server-only. Public inference stays off unless a deployment owner has authorized the spend and explicitly configures `CLAUSEBRIDGE_PUBLIC_AI_BUDGET` as `authorized`. Session and per-instance counters are not a global quota; add centralized cost controls before enabling public inference. Only allowlisted samples can be reconstructed. The public demo defaults to local rules and templates. Evaluation uses fixed synthetic probes, isolated from ordinary user actions. No model training or outside builder delegation.
+
+## Browser verification
+
+With Google Chrome and a separate installation of `@playwright/cli@0.1.26`, point `PLAYWRIGHT_CORE_ENTRY` to its `playwright-core/index.mjs` if that package isn't already on the module path. Use a clean browser against your own `npm start` instance. Keep public inference **off** so the fallback check cannot spend provider credits. Browser runners accept an optional origin; default is `http://localhost:3000`.
+
+```sh
+node --experimental-strip-types tests/check.mjs   # F8 first, then shuffled independent features
+node --experimental-strip-types tests/routes.mjs  # initial + refresh at both widths
+node --experimental-strip-types tests/flow.mjs    # role denials, packets and signoff
+node --experimental-strip-types tests/edit.mjs    # UTF-8, stale drafts, conflict and deletion
+```
+
+The six historical live calls are documented at `/audit`. The evaluator in `tests/evaluation.ts` is not a public route or part of `npm test`. No additional AI calls are required to reproduce the rules tests. A single paired comparison is not evidence of population fairness. The live model failed to flag both conflicting caps; deterministic checks remain necessary.

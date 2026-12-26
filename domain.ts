@@ -86,6 +86,7 @@ export type Bid = {
   threads: Thread[];
   start: string;
   firstReview: string;
+  firstIncomplete?: number;
   reason: string;
   extracted: boolean;
   missed: string;
@@ -261,6 +262,7 @@ export function sample(k = 0, c = ""): Bid {
     generate(b);
     b.requested = 1;
     b.firstReview = b.start;
+    b.firstIncomplete = coverage(b.rows).missing;
   }
   return b;
 }
@@ -286,6 +288,7 @@ export function blockers(b: Bid) {
   return [
     !b.extracted || !s.n ? "No scored requirements" : "",
     s.missing ? `${s.missing} mandatory gaps` : "",
+    Number(b.missed) > 0 ? "Human checklist still reports omissions" : "",
     b.rows.some((r) => r.status === "Conflict") ? "Clarify conflict" : "",
     !b.drafted ||
     !b.reviewed ||
@@ -336,7 +339,10 @@ export function transition(b: Bid, action: string, role: Role, rev: number) {
     b.rows.every((r) => r.section.trim() && !r.stale)
   ) {
     b.requested = rev;
-    b.firstReview ||= now;
+    if (!b.firstReview) {
+      b.firstReview = now;
+      b.firstIncomplete = coverage(b.rows).missing;
+    }
     return;
   }
   if (!blockers(b).length) {
