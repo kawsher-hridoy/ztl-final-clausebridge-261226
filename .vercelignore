@@ -1,0 +1,12 @@
+node_modules
+.next
+.vercel
+.env*
+scratch
+HANDOFF.txt
+*.tsbuildinfo
+.playwright*
+next-env.d.ts
+test-results
+*.log
+.git
