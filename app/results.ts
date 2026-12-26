@@ -1,5 +1,5 @@
 export const evidence: { claims: string[]; summary: string[] } = {
-  claims: Array(8).fill("Passed · ba18e8b"),
+  claims: Array(8).fill("Passed · 87b0362"),
   summary: [
     "26 Dec 2026 · 17:39 Dhaka · production ba18e8b · signed-out Chrome. Retest: 16/16 feature actions passed (16/16 executed); 26/26 public route and viewport checks passed (26/26 executed, load + refresh); 8/8 supplemental workflows passed (8/8 executed). No skips, failures or unexpected console errors. Desktop 1366 px and phone layout 360 px, F8 first then shuffled. Modes: Rules and Template — not AI.",
     "Access controls retested: a forged proposer approval, reviewer setting change and admin approval each expected 403 and no mutation → observed. Wrong origin → 403. Malformed role body now → 400 as expected. Disabled-budget fallback: both AI buttons reported the limit and preserved the existing draft (1/1 scenario, 1/1 executed).",

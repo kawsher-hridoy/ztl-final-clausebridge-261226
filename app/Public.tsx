@@ -201,11 +201,71 @@ export function Results() {
     <section>
       <small>Dated test evidence · separate from this tab</small>
       <h2>Verification record</h2>
-      <article>
-        {evidence.summary.map((t) => (
-          <p key={t}>{t}</p>
-        ))}
-        <a href="/features">Repeat the checks →</a>
+      <article className="report">
+        <small>
+          26 Dec 2026 · 17:42 Dhaka · Production ·{" "}
+          <a href={repo + "/commit/87b0362"}>87b0362 ↗</a>
+        </small>
+        <h3>Signed-out Chrome · Rules and Template — not AI</h3>
+        <div className="pair">
+          <div className="line">
+            <small>Feature actions</small>
+            <h2>16 / 16 passed</h2>
+            <p>
+              16/16 executed. F8 first with Undo, then F3, F6, F1, F5, F7, F2
+              and F4 in isolated browser contexts at 1366 and 360 px.
+            </p>
+          </div>
+          <div className="line">
+            <small>Route checks</small>
+            <h2>26 / 26 passed</h2>
+            <p>
+              26/26 executed. All 13 routes loaded and refreshed at both widths.
+              Public content, visible Tab focus, internal targets, exact feature
+              lines and no horizontal overflow matched expectations.
+            </p>
+          </div>
+          <div className="line">
+            <small>Workflows &amp; safeguards</small>
+            <h2>11 / 11 passed</h2>
+            <p>
+              11/11 executed at 360 px. Eight workflow cases plus three editor
+              and intake checks. No unexpected console errors, failures or skips
+              in the browser suites.
+            </p>
+          </div>
+          <div className="line">
+            <small>Local · Node 22</small>
+            <h2>23 / 23 passed</h2>
+            <p>
+              23/23 executed, zero skips or failures. Includes stale revision,
+              cents, deadline, conflict, mandatory omissions, approvals,
+              duplicate packet and receipt guards, and model output validation.
+              Typecheck and production build passed.
+            </p>
+          </div>
+        </div>
+        <h3 className="line">Expected vs observed</h3>
+        <p>{evidence.summary[5]}</p>
+        <p>{evidence.summary[1]}</p>
+        <p>{evidence.summary[2]}</p>
+        <p>
+          Unsaved text blocked review, saving one section retained the second
+          edit, and changed evidence marked saved prose stale after refresh.
+          Invalid UTF-8 and oversized input were rejected. Two conflicting caps
+          remained flagged and an explicit UTC deadline converted to Dhaka.
+          Delete demo cleared tab records. All matched expectations.
+        </p>
+        <p>
+          <a href="/features">Repeat the checks →</a> ·{" "}
+          <a href={repo + "/tree/87b0362/tests"}>Test source ↗</a>
+        </p>
+        <details>
+          <summary>Earlier checks and repair history</summary>
+          {evidence.summary.map((t) => (
+            <p key={t}>{t}</p>
+          ))}
+        </details>
       </article>
       <ModelReport />
     </section>
@@ -231,7 +291,7 @@ export function Docs({ page }: { page: string }) {
               <a href={live}>Production deployment ↗</a> ·{" "}
               <a href="/architecture">Architecture</a> ·{" "}
               <a href="/audit">Verification</a> ·{" "}
-              <a href={repo + "/commit/ba18e8b"}>Tested commit ba18e8b</a>
+              <a href={repo + "/commit/87b0362"}>Tested commit 87b0362</a>
             </p>
             <p>
               Next.js 16, TypeScript and React 19. Synthetic one-tab sandbox,
