@@ -1,4 +1,4 @@
-import { browser, url } from "./chrome.mjs";
+import { browser, url, enterShowcase } from "./chrome.mjs";
 import assert from "node:assert/strict";
 const p = await browser.newPage({ viewport: { width: 360, height: 780 } });
 p.setDefaultTimeout(9000);
@@ -47,6 +47,7 @@ const run = async (name, fn) => {
 };
 await run("approval and receipt", async () => {
   await goto("/app");
+  await enterShowcase(p);
   await click("Reset example");
   await click("Add large-print workbook");
   await click("Add signed partner letter");
@@ -75,17 +76,32 @@ await run("reviewer confirmation", async () => {
   await click("Confirm correction");
   await has("Resolved");
 });
-await run("fallback and unchanged draft", async () => {
+await run("retired AI explains the showcase and preserves edits", async () => {
   await goto("/app?case=f4");
   await click("Draft response");
-  const before = await p.getByLabel("R04 response").inputValue();
-  await p.locator(".assistant summary").click();
-  for (const action of ["AI extract", "AI draft"]) {
-    await p.getByLabel("I consent").check();
-    await click(action);
-    await has("Local Rules and Template — not AI remain available");
-    assert.equal(await p.getByLabel("R04 response").inputValue(), before);
+  const section = p.getByLabel("R04 response");
+  const before = (await section.inputValue()) + " Unsaved local note.";
+  await section.fill(before);
+  const dialog = p.getByRole("dialog");
+  const requests = [];
+  const observe = (r) => requests.push(r.method());
+  p.on("request", observe);
+  for (const name of ["AI extract", "AI draft"]) {
+    const trigger = p.getByRole("button", { name, exact: true });
+    await trigger.click();
+    await dialog.waitFor();
+    assert.match(
+      await dialog.innerText(),
+      /live AI extraction and drafting are turned off/i,
+    );
+    await p.keyboard.press("Escape");
+    await dialog.waitFor({ state: "hidden" });
+    assert(await trigger.evaluate((e) => document.activeElement === e));
+    assert.equal(await section.inputValue(), before);
   }
+  p.off("request", observe);
+  assert.deepEqual(requests, []);
+  await click("Discard unsaved edit");
 });
 await run("packet preview and import", async () => {
   await goto("/app?case=f3");

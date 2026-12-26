@@ -922,3 +922,140 @@ button:disabled {
     font-size: 18px;
   }
 }
+
+/* Competition archive and interactive showcase */
+.winner-badge,
+.showcase-top,
+.award-icon,
+.retired-ai {
+  display: flex;
+  align-items: center;
+}
+.winner-badge {
+  display: inline-flex;
+  gap: 9px;
+  padding: 8px 15px;
+  min-height: 42px;
+  color: #6b4610;
+  background: #fff2d0;
+  border-color: #dfc892;
+  border-radius: 30px;
+  font:
+    bold 13px/1.4 "Courier New",
+    monospace;
+  letter-spacing: 0.025em;
+  text-transform: uppercase;
+}
+.winner-badge svg {
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+}
+.winner-badge:hover {
+  background: #f5e1ad;
+  color: #55380e;
+}
+body:has(.showcase-modal[open]) {
+  overflow: hidden;
+}
+.showcase-modal {
+  width: min(510px, 92vw);
+  max-width: none;
+  max-height: 90dvh;
+  border: 0;
+  padding: 0;
+  margin: auto;
+  border-radius: 20px;
+  background: #fffef9;
+  color: var(--ink);
+  box-shadow: 0 20px 75px #021f1d50;
+  overscroll-behavior: contain;
+}
+.showcase-modal::backdrop {
+  background: rgba(9, 32, 31, 0.61);
+  backdrop-filter: blur(4px);
+}
+.showcase-top {
+  gap: 14px;
+  background-color: #084c43;
+  background-image: radial-gradient(#b6e4cf26 1px, transparent 1px);
+  background-size: 14px 14px;
+  padding: 22px 30px;
+}
+.showcase-top small {
+  color: #fff4cb;
+  font-size: 14px;
+  line-height: 1.45;
+  letter-spacing: 1.6px;
+}
+.award-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: #fce5a6;
+  color: #644107;
+  justify-content: center;
+  flex: none;
+}
+.award-icon svg {
+  width: 29px;
+  height: 29px;
+}
+.notice-close {
+  margin-left: auto;
+  color: white;
+  background: transparent;
+  border-color: #ffffff47;
+  min-height: 42px;
+  width: 42px;
+  font: 26px/1 Arial;
+  padding: 0;
+  border-radius: 50%;
+}
+.notice-close:hover {
+  background: #ffffff1a;
+}
+.showcase-body {
+  padding: 28px 30px 32px;
+}
+.showcase-body h2 {
+  font-size: clamp(29px, 4vw, 36px);
+}
+.showcase-body strong {
+  color: var(--ink);
+}
+.showcase-body .buttons {
+  margin-top: 24px;
+}
+.showcase-body .buttons > * {
+  flex: 1 0 auto;
+}
+.retired-ai {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px 18px;
+}
+.retired-ai .buttons button {
+  gap: 8px;
+}
+@media (max-width: 515px) {
+  .showcase-body,
+  .showcase-top {
+    padding: 20px;
+  }
+  .showcase-body .buttons > * {
+    width: 100%;
+  }
+  .showcase-top small {
+    font-size: 12px;
+    letter-spacing: 1px;
+  }
+  .award-icon {
+    width: 44px;
+    height: 44px;
+  }
+  .winner-badge {
+    font-size: 12px;
+  }
+}

@@ -1,4 +1,4 @@
-import { browser, url } from "./chrome.mjs";
+import { browser, url, enterShowcase } from "./chrome.mjs";
 import assert from "node:assert/strict";
 const page = await browser.newPage({ viewport: { width: 360, height: 780 } });
 page.setDefaultTimeout(10000);
@@ -16,6 +16,7 @@ async function has(v) {
 }
 try {
   await page.goto(url + "/app");
+  await enterShowcase(page);
   await click("Draft response");
   const field = (i) => page.getByLabel(`R0${i} response`, { exact: true });
   await field(4).fill("Monitoring: 120 learners.");

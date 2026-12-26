@@ -1,12 +1,15 @@
 export function ModelReport() {
   return (
     <article className="report">
-      <small>Live AI · 26 Dec 2026 · 11:33:35–38 UTC · c9a86f3</small>
+      <small>
+        Historical AI evaluation · 26 Dec 2026 · 11:33:35–38 UTC · c9a86f3
+      </small>
       <h2>5 of 6 live checks passed</h2>
       <p>
         6/6 executed, 0 skipped. TokenHarbor · deepseek-v4.1-flash-1214-fast.
         Five held-out extraction calls and one draft smoke call. No retries.
-        Public inference is disabled without a separate spending allowance.
+        These results are from the Final. Live inference has been removed from
+        the showcase.
       </p>
       <div className="notice danger">
         <strong>D · Conflict escalation failed · 1,534 ms</strong>

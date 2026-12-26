@@ -9,3 +9,10 @@ export const browser = await chromium.launch({
   headless: true,
 });
 export const url = process.argv[2] || "http://localhost:3000";
+
+// Exercise the same welcome that an anonymous visitor sees, without bypassing it.
+export async function enterShowcase(page) {
+  const dialog = page.getByRole("dialog", { name: "Welcome to ClauseBridge" });
+  await dialog.getByRole("button", { name: "Explore the showcase" }).click();
+  await dialog.waitFor({ state: "hidden" });
+}

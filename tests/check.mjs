@@ -1,4 +1,4 @@
-import { browser, url } from "./chrome.mjs";
+import { browser, url, enterShowcase } from "./chrome.mjs";
 import assert from "node:assert/strict";
 import { quotes } from "../domain.ts";
 import { claims } from "../app/registry.ts";
@@ -32,6 +32,7 @@ async function check(w, i) {
   try {
     const path = claims[i - 1].split("Where: ")[1].split(" |")[0];
     await page.goto(url + path);
+    await enterShowcase(page);
     await page.locator("fieldset").waitFor();
     await page.waitForLoadState("networkidle");
     switch (i) {
@@ -82,6 +83,7 @@ async function check(w, i) {
           "R07",
           "missing signed partner letter",
         );
+        assert.equal(await page.locator("#R03 .budget").count(), 1);
         const r = page.getByLabel("R04 response");
         assert(await r.isEditable());
         assert.match(await r.inputValue(), /120 learners.*80%/);

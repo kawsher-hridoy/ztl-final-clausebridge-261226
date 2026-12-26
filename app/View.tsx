@@ -2,8 +2,8 @@
 import { useState, useEffect, useRef } from "react";
 import { Home, Mark, Links, Features, Docs, Results } from "./Public";
 import { fresh, read, persist, postAPI, event, key, type Store } from "./state";
-import { Assistant, Packets } from "./Tools";
-import { model } from "../model";
+import { Packets } from "./Tools";
+import { RetiredAI } from "./Showcase";
 import {
   importPacket,
   findDeadline,
@@ -188,7 +188,6 @@ export default function View({ page }: { page: string }) {
         "Saved",
         Date.now() - t,
         mode,
-        mode.startsWith("AI") ? model : "",
       );
       save(st, text);
       if (saving)
@@ -472,26 +471,6 @@ export default function View({ page }: { page: string }) {
       )}
     </div>
   );
-  function aiLog(text: string, ms: number, result: string) {
-    const copy = structuredClone(s!);
-    event(
-      copy,
-      "Model decision",
-      text,
-      stage(copy.b),
-      stage(copy.b),
-      result,
-      ms,
-      "AI",
-      model,
-    );
-    try {
-      persist(copy, c);
-      set(copy);
-    } catch {
-      error("Stale response discarded.");
-    }
-  }
   const events = s.events.filter((e) =>
     JSON.stringify(e).toLowerCase().includes(filter.toLowerCase()),
   );
@@ -939,32 +918,7 @@ export default function View({ page }: { page: string }) {
                             ))}
                         </div>
                       )}
-                      {pro && (
-                        <Assistant
-                          key={b.id + b.revision}
-                          b={b}
-                          log={aiLog}
-                          apply={(task, items) =>
-                            change(
-                              "AI " + task + " accepted",
-                              (d) => {
-                                if (task === "draft" && !d.drafted) generate(d);
-                                for (const item of items) {
-                                  const r = d.rows[item.index];
-                                  if (task === "extract") r.kind = item.value;
-                                  else {
-                                    r.section = item.value;
-                                    r.stale = false;
-                                    r.mode = "AI draft — human review required";
-                                  }
-                                }
-                              },
-                              "Human accepted preview",
-                              "AI " + task,
-                            )
-                          }
-                        />
-                      )}
+                      {pro && <RetiredAI />}
                       {b.drafted && (
                         <div className="buttons">
                           {pro && (
@@ -1040,7 +994,7 @@ export default function View({ page }: { page: string }) {
                                     </p>
                                   )}
                                   <form
-                                    key={b.revision}
+                                    key={`section-${b.revision}`}
                                     onSubmit={(e) => {
                                       e.preventDefault();
                                       const text = String(
@@ -1103,7 +1057,7 @@ export default function View({ page }: { page: string }) {
                               {rfp && i === 2 && pro && (
                                 <form
                                   className="budget"
-                                  key={b.revision}
+                                  key={`budget-${b.revision}`}
                                   onSubmit={(e) => {
                                     e.preventDefault();
                                     const data = new FormData(e.currentTarget);
@@ -1153,7 +1107,7 @@ export default function View({ page }: { page: string }) {
                               )}
                               {pro && (
                                 <Correction
-                                  key={b.revision}
+                                  key={`correction-${b.revision}`}
                                   row={r}
                                   fixed={rfp}
                                   money={rfp && i === 2}

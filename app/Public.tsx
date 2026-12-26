@@ -1,3 +1,4 @@
+import { WinnerBadge } from "./Showcase";
 import { ModelReport } from "./Evaluation";
 import { claims, post, tagline, live, repo } from "./registry";
 import { evidence } from "./results";
@@ -38,7 +39,7 @@ export function Launch() {
   return (
     <section className="pair">
       <article>
-        <small>Channel plan · Projection</small>
+        <small>Competition channel plan · Projection</small>
         <h3>Reach proposal leads in Dhaka</h3>
         <p>
           Run nonprofit workshops with regional associations and invite opt-in
@@ -48,7 +49,7 @@ export function Launch() {
         <a href="/pitchdeck">See the five-year plan →</a>
       </article>
       <article>
-        <small>Launch post</small>
+        <small>Original launch post · Final</small>
         <p>{post}</p>
         <button
           className="light"
@@ -73,9 +74,7 @@ export function Home() {
     <>
       <section className="hero">
         <div>
-          <small>
-            <i /> Proposal intelligence
-          </small>
+          <WinnerBadge />
           <h1>
             Turn a solicitation into an <em>evidence-linked,</em> review-ready
             proposal.
@@ -88,7 +87,7 @@ export function Home() {
             Open the sample opportunity <span aria-hidden>→</span>
           </a>
           <div className="tiny">
-            Fictional Dhaka bid · No sign-in · Nothing filed
+            Interactive showcase · Live AI off · Nothing filed
           </div>
         </div>
         <div className="desk">
@@ -199,8 +198,8 @@ export function Features() {
 export function Results() {
   return (
     <section>
-      <small>Dated test evidence · separate from this tab</small>
-      <h2>Verification record</h2>
+      <small>Competition archive · separate from this tab</small>
+      <h2>Final verification record</h2>
       <article className="report">
         <small>
           26 Dec 2026 · 17:42 Dhaka · Production ·{" "}
@@ -283,15 +282,23 @@ export function Docs({ page }: { page: string }) {
           <article>
             <h2>AI Grant &amp; RFP Response Automation Platform</h2>
             <p>
-              Built with OpenAI Codex. A public implementation record, not a
-              share of the private builder session.
+              Winner of Zero to Launch 2026 at the International AI Builders
+              Congress. Built by{" "}
+              <a href="https://github.com/kawsher-hridoy">@kawsher-hridoy</a>{" "}
+              with OpenAI Codex in the 60-minute Final. This post-event showcase
+              keeps the local workflows available without live AI.{" "}
+              <a href={repo + "/tree/zero-to-launch-winning-submission"}>
+                View the original winning submission ↗
+              </a>
             </p>
             <p>
               <a href={repo}>Public GitHub repository ↗</a> ·{" "}
               <a href={live}>Production deployment ↗</a> ·{" "}
               <a href="/architecture">Architecture</a> ·{" "}
               <a href="/audit">Verification</a> ·{" "}
-              <a href={repo + "/commit/87b0362"}>Tested commit 87b0362</a>
+              <a href={repo + "/commit/87b0362"}>
+                Competition test build 87b0362
+              </a>
             </p>
             <p>
               Next.js 16, TypeScript and React 19. Synthetic one-tab sandbox,
@@ -395,22 +402,21 @@ export function Docs({ page }: { page: string }) {
               freely and browser state can be altered: this is not
               authentication or a trustworthy record system.
             </p>
-            <h3>Model safety</h3>
+            <h3>Live AI retired</h3>
             <p>
-              Consent for each synthetic request. No model access to tools,
-              deadlines, approvals or scoring. Exact quotes, constrained facts
-              and IDs, output length and revision checks gate suggestions. Three
-              requests per session with a per-instance throttle, not a
-              distributed spending limit. Missing budget, key, invalid output or
-              timeout leaves local tools available.
+              The AI buttons explain the end of the competition. They send no
+              requests and cannot change a draft. The server rejects legacy
+              inference requests. Coverage and approval gates use deterministic
+              rules, and only the demo reviewer can approve a revision.
             </p>
             <p>
               English heuristics can miss exceptions, undervalue unfamiliar
               wording and confuse advice with obligations. Review every source,
               flag ambiguous clauses, add missed duties and correct
-              classifications. The live model missed a conflict warning. Never
-              rely on model output to reconcile conflicting terms. A paired name
-              test cannot establish fairness. No legal or eligibility advice.
+              classifications. In the Final, the model missed a conflict
+              warning. Never rely on model output to reconcile conflicting
+              terms. A paired name test cannot establish fairness. No legal or
+              eligibility advice.
             </p>
           </article>
           <Privacy />
@@ -428,18 +434,18 @@ export function Docs({ page }: { page: string }) {
             </p>
             <h2>02 / Server boundary</h2>
             <p>
-              Same-origin POST /api checks demo role and action. Local documents
-              never cross this boundary. AI requests send identifiers for
-              allowlisted synthetic data. The server rebuilds the context from
-              at most 12 active clauses. No model memory or issuer tools.
+              Same-origin POST /api checks the demo role and action. No document
+              text is sent. If a permission check fails, the action is denied.
+              Review the record in the same tab and re-enter your demo role to
+              retry.
             </p>
-            <h2>03 / Provider boundary</h2>
+            <h2>03 / From competition to showcase</h2>
             <p>
-              TokenHarbor → deepseek-v4.1-flash-1214-fast, JSON only, 0.1
-              temperature, 1,500 tokens, 12 seconds, no retry. Validate shape,
-              citations and support before a person compares and accepts. Fail
-              closed to clearly labelled Rules and Template — not AI. Session
-              decisions appear in <a href="/audit">Audit</a>.
+              The competition build could send allowlisted synthetic data to
+              TokenHarbor for proposed changes. That integration has been
+              removed. The showcase runs local rules and templates without an
+              inference provider. The <a href="/audit">audit page</a> separates
+              current session events from the original evaluation results.
             </p>
           </article>
         </>
@@ -461,11 +467,12 @@ function Privacy() {
       </p>
       <p>
         Vercel serves the app and API; infrastructure may retain request
-        metadata such as IP and routing logs. TokenHarbor receives only
-        reconstructed synthetic context for authorized model calls. No raw
-        content logging by the app. Provider and platform processing regions and
-        retention are unverified; browser deletion does not erase provider
-        records. No real data pending contractual and transfer review.
+        metadata such as IP and routing logs. The showcase does not contact an
+        AI provider. The Final used synthetic examples for six historical
+        provider calls. Processing locations and retention for those calls and
+        platform logs are unverified. Browser deletion does not erase
+        third-party records. No real data pending contractual and transfer
+        review.
       </p>
     </article>
   );

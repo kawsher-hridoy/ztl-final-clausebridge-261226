@@ -11,3 +11,6 @@ test-results
 *.log
 .git
 tests
+
+docs
+README.md

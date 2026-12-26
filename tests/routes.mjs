@@ -1,4 +1,4 @@
-import { browser, url } from "./chrome.mjs";
+import { browser, url, enterShowcase } from "./chrome.mjs";
 import assert from "node:assert/strict";
 import { claims } from "../app/registry.ts";
 let failed = 0;
@@ -32,6 +32,7 @@ async function run(w) {
       for (const reload of [false, true]) {
         const res = await (reload ? p.reload() : p.goto(url + "/" + r));
         assert.equal(res.status(), 200);
+        if (!reload && !r) await enterShowcase(p);
         await p.locator("main h1").waitFor();
         if (!reload && ["", "app", "admin", "features"].includes(r))
           await p.screenshot({ path: `scratch/r${w}${r}.png` });

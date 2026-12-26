@@ -1,5 +1,4 @@
-// Pure input and output contracts. Never send a client-supplied document to a provider.
-export const model = "deepseek-v4.1-flash-1214-fast";
+// Offline validation contracts retained for the competition regression tests.
 export type Clause = {
   chunkId: string;
   quote: string;
