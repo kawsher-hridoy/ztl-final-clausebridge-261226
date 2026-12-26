@@ -40,3 +40,16 @@ export function blockers(b:Bid){const s=coverage(b.rows);return [!b.extracted||!
 export function stage(b:Bid){return b.receipt?'Submitted (manual demo record)':b.approval===b.revision?'Approved to submit':b.threads.some(t=>t.state==='Open')?'Changes requested':b.requested===b.revision?'Internal review':b.drafted?'Drafting':b.extracted?'Requirements review':'Intake'}
 export function edit(b:Bid){if(b.receipt)throw Error('Record is closed.');b.revision++;b.approval=0;b.requested=0;b.reviewed=false;b.reason=''}
 export function transition(b:Bid,action:string,role:Role,rev:number){if(b.revision!==rev||b.receipt)throw Error('Stale revision or closed record.');const now=new Date().toISOString();if(action==='request'&&role==='proposer'&&b.drafted&&b.reviewed&&!b.requested){b.requested=rev;b.firstReview||=now;return}if(!blockers(b).length){if(action==='approve'&&role==='reviewer'&&!b.approval){b.approval=rev;b.reason='Reviewed current evidence and draft';return}if(action==='receipt'&&role==='proposer'&&b.approval===rev){b.receipt={id:'DEMO-REC-001',time:now};return}}throw Error('Blocked: '+(blockers(b).join(' · ')||'Check role and revision'))}
+export type Packet={caseId:string,revision:number,packetId:string,notes:{row:string,note:string}[]}
+export function packet(b:Bid):Packet{
+ if(!ids.includes(b.id)||b.receipt)throw Error('Use an open synthetic sample.')
+ return {caseId:b.id,revision:b.revision,packetId:crypto.randomUUID(),notes:b.rows.filter(r=>r.mandatory&&r.status!=='Met').map(r=>({row:r.id,note:`Review ${r.chunkId} against ${r.evidence.id} before sign-off.`}))}
+}
+export function parsePacket(b:Bid,raw:string){
+ if(!ids.includes(b.id)||!clean(raw)||b.receipt)throw Error('Only open synthetic cases and small review notes are supported.')
+ let v:Packet;try{v=JSON.parse(raw)}catch{throw Error('Invalid JSON')}
+ if(!v||Object.keys(v).sort().join()!=='caseId,notes,packetId,revision'||v.caseId!==b.id||v.revision!==b.revision||typeof v.packetId!=='string'||!/^[-\da-f]{36}$/i.test(v.packetId)||!Array.isArray(v.notes)||!v.notes.length||v.notes.length>12)throw Error('Wrong case, stale revision or invalid packet.')
+ const seen=new Set<string>();for(const n of v.notes){if(!n||Object.keys(n).sort().join()!=='note,row'||!b.rows.some(r=>r.id===n.row)||typeof n.note!=='string'||n.note.length>350||!clean(n.note))throw Error('Invalid note or prohibited fields.')
+ const key=n.row+n.note.trim().toLowerCase();if(seen.has(key)||b.threads.some(t=>t.id.startsWith(v.packetId+':')||t.row+t.note.trim().toLowerCase()===key))throw Error('Duplicate note or packet.');seen.add(key)}return v
+}
+export function importPacket(b:Bid,raw:string){const p=parsePacket(b,raw);b.threads.push(...p.notes.map((n,i):Thread=>({row:n.row,note:n.note.trim(),id:p.packetId+':'+i,state:'Open',role:'reviewer',assignee:'proposer'})));edit(b)}
